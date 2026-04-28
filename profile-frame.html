@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profile Frame Maker</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f0f2f5;
+    }
+    canvas {
+        border-radius: 50%;
+        border: 5px solid #ccc;
+        margin-top: 20px;
+    }
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #1877f2;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<h2>Facebook Profile Frame Maker</h2>
+
+<input type="file" id="upload" accept="image/*"><br>
+
+<canvas id="canvas" width="500" height="500"></canvas><br>
+
+<button onclick="downloadImage()">Download Image</button>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const frame = new Image();
+frame.src = "frame.png"; // your frame file
+
+document.getElementById("upload").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // draw user image
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // draw frame on top
+            frame.onload = function() {
+                ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+            };
+
+            if (frame.complete) {
+                ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+            }
+        };
+        img.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+function downloadImage() {
+    const link = document.createElement('a');
+    link.download = 'profile-frame.png';
+    link.href = canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>
